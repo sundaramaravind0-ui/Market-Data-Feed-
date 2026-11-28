@@ -93,7 +93,7 @@ public:
 		return m_data[(m_readIndex + (m_size - 1)) % Capacity];
 	}
 
-	int size() const
+	std::size_t size() const
 	{
 		std::lock_guard<std::mutex> lck{ mut }; 
 		return m_size; 
