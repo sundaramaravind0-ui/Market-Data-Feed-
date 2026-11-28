@@ -1,7 +1,0 @@
-<Solution>
-  <Configurations>
-    <Platform Name="x64" />
-    <Platform Name="x86" />
-  </Configurations>
-  <Project Path="Tick-data-gen.vcxproj" Id="ff4869ff-9559-4042-8c67-a13639cdcb46" />
-</Solution>
