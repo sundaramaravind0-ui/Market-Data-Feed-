@@ -4,7 +4,10 @@ module;
 #include <condition_variable>
 #include <array>
 #include <optional>
-
+#include <atomic>
+#include <stdexcept>
+#include <initializer_list>
+#include <cstddef>
 
 export module ringBuffer;
 
@@ -13,7 +16,7 @@ export template <typename ValueType, std::size_t Capacity> requires (Capacity > 
 class RingBuffer {
 private: 
 	std::array<ValueType, Capacity> m_data; 
-	int m_size,
+	std::size_t m_size,
 		m_writeIndex,
 		m_readIndex; 
 	mutable std::mutex mut; 
@@ -29,7 +32,9 @@ public:
 	RingBuffer(std::initializer_list<ValueType> list) : RingBuffer{}
 	{
 
-		
+		if (list.size() > Capacity) {
+			throw std::overflow_error("List size overflows Capacity"); 
+		}
 
 		for (const ValueType& val : list)
 		{
@@ -37,18 +42,19 @@ public:
 		}
 	}
 
-	void push(const ValueType& value) 
+	bool push(const ValueType& value) 
 	{
 		std::unique_lock<std::mutex> lck{ mut }; 
 		m_not_full.wait(lck, [&]() {return m_size < Capacity || m_stopped; }); 
 
-		if (m_stopped) return; 
+		if (m_stopped) return false; 
 
 		m_data[m_writeIndex] = value; 
 		m_writeIndex = (m_writeIndex + 1) % Capacity; 
 		m_size++; 
 		 
 		m_not_empty.notify_one(); 
+		return true; 
 	}
 
 	std::optional<ValueType> pop() 
@@ -58,7 +64,7 @@ public:
 		
 		if (m_size == 0 && m_stopped) return std::nullopt; 
 
-		const ValueType val{ std::move(m_data[m_readIndex]) }; 
+		ValueType val{ std::move(m_data[m_readIndex]) }; 
 		m_readIndex = (m_readIndex + 1) % Capacity; 
 		--m_size; 
 
@@ -67,18 +73,22 @@ public:
 
 	}
 
-	ValueType front() const
+	std::optional<ValueType> front() const
 	{
 		std::unique_lock<std::mutex> lck{ mut }; 
 		m_not_empty.wait(lck, [this]() {return m_size > 0 || m_stopped;});
 
+		if (m_stopped && m_size == 0) return std::nullopt; 
+
 		return m_data[m_readIndex]; 
 	}
 
-	ValueType back() const
+	std::optional<ValueType> back() const
 	{
 		std::unique_lock<std::mutex> lck{ mut };
 		m_not_empty.wait(lck, [this]() {return m_size > 0 || m_stopped; });
+
+		if (m_stopped && m_size == 0) return std::nullopt; 
 
 		return m_data[(m_readIndex + (m_size - 1)) % Capacity];
 	}
@@ -100,12 +110,10 @@ public:
 	ValueType get_by_value(std::size_t index)
 	{
 		std::unique_lock<std::mutex> lck{ mut }; 
-		m_not_empty.wait(lck, [this]() {return m_size > 0 || m_stopped; });
 
 		if (index >= m_size)
 			throw std::out_of_range("Index out of range");
-
-		std::lock_guard<std::mutex> lck{ mut }; 
+ 
 		return m_data[(m_readIndex + index) % Capacity]; 
 	}
 
