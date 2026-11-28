@@ -1,8 +1,10 @@
+module; 
+
 #include <mutex>
-#include <thread>
 #include <condition_variable>
 #include <array>
 #include <optional>
+
 
 export module ringBuffer;
 
@@ -26,6 +28,9 @@ public:
 
 	RingBuffer(std::initializer_list<ValueType> list) : RingBuffer{}
 	{
+
+		
+
 		for (const ValueType& val : list)
 		{
 			push(val); 
@@ -40,7 +45,7 @@ public:
 		if (m_stopped) return; 
 
 		m_data[m_writeIndex] = value; 
-		m_writeIndex = (m_writeIndex + 1) % Capacity; // Use % with Capacity so that indexs(pointers) always wrap around to starting 0 value when about to overflow 
+		m_writeIndex = (m_writeIndex + 1) % Capacity; 
 		m_size++; 
 		 
 		m_not_empty.notify_one(); 
@@ -49,7 +54,7 @@ public:
 	std::optional<ValueType> pop() 
 	{
 		std::unique_lock<std::mutex> lck{ mut }; 
-		m_not_empty.wait(lck, [&]() {return m_size > 0 || m_stopped; }); // Waits until notified, Acquires lock, checks predicate, if false goes back to sleep and releases lock, if true continues function. Checking predicate accounts for spurious wake ups 
+		m_not_empty.wait(lck, [&]() {return m_size > 0 || m_stopped; });  
 		
 		if (m_size == 0 && m_stopped) return std::nullopt; 
 
@@ -65,7 +70,7 @@ public:
 	ValueType front() const
 	{
 		std::unique_lock<std::mutex> lck{ mut }; 
-		m_not_empty.wait(lck, [this]() {return m_size > 0; });;
+		m_not_empty.wait(lck, [this]() {return m_size > 0 || m_stopped;});
 
 		return m_data[m_readIndex]; 
 	}
@@ -73,7 +78,7 @@ public:
 	ValueType back() const
 	{
 		std::unique_lock<std::mutex> lck{ mut };
-		m_not_empty.wait(lck, [this]() {return m_size > 0; });
+		m_not_empty.wait(lck, [this]() {return m_size > 0 || m_stopped; });
 
 		return m_data[(m_readIndex + (m_size - 1)) % Capacity];
 	}
@@ -94,17 +99,21 @@ public:
 
 	ValueType get_by_value(std::size_t index)
 	{
+		std::unique_lock<std::mutex> lck{ mut }; 
+		m_not_empty.wait(lck, [this]() {return m_size > 0 || m_stopped; });
+
 		if (index >= m_size)
 			throw std::out_of_range("Index out of range");
 
 		std::lock_guard<std::mutex> lck{ mut }; 
-		return m_data[index]; 
+		return m_data[(m_readIndex + index) % Capacity]; 
 	}
 
 	void stop() {
 		std::lock_guard <std::mutex> lck{ mut }; 
 		m_stopped = true; 
 		m_not_empty.notify_all(); 
+		m_not_full.notify_all();  
 	}
 
 	void clear()
@@ -112,6 +121,7 @@ public:
 		std::lock_guard<std::mutex> lck{ mut }; 
 		m_readIndex = m_writeIndex % Capacity; 
 		m_size = 0; 
+		m_not_full.notify_all(); 
 		return; 
 	}
 
