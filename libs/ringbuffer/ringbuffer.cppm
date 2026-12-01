@@ -57,6 +57,20 @@ public:
 		return true; 
 	}
 
+	bool push(ValueType&& value) {
+		std::unique_lock<std::mutex> lck{ mut };
+		m_not_full.wait(lck, [&]() {return m_size < Capacity || m_stopped; });
+
+		if (m_stopped) return false;
+
+		m_data[m_writeIndex] = std::move(value); 
+		m_writeIndex = (m_writeIndex + 1) % Capacity;
+		m_size++;
+
+		m_not_empty.notify_one();
+		return true;
+	}
+
 	std::optional<ValueType> pop() 
 	{
 		std::unique_lock<std::mutex> lck{ mut }; 
