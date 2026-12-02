@@ -8,5 +8,5 @@ void* map(int fd, struct stat& sb);
 
 void read_file(void* addr, int limit); 
 
-close_file(void* addr, struct stat& sb, int fd)
+close_file(void* addr, struct stat& sb, int fd); 
 
