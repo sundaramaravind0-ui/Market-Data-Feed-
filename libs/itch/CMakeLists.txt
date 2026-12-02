@@ -1,0 +1,3 @@
+add_library(itch INTERFACE)
+target_include_directories(itch INTERFACE include)
+target_compile_features(itch INTERFACE cxx_std_20)
