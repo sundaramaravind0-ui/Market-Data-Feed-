@@ -16,7 +16,9 @@ int main(int argc, char* argv[]) {
 
 	auto addr = map(fd, sb); 
 
-	read_file(addr, argv[2]);
+	int limit = atoi(argv[2]); 
+
+	read_file(addr, limit);
 
 	close_file(addr, sb, fd); 
 }
