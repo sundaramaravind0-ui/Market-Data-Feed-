@@ -11,7 +11,7 @@ int main() {
 
 	auto addr = map(fd, sb); 
 
-	read_file(addr, 10);
+	read_file(addr, 100);
 
 	close_file(addr, sb, fd); 
 }
