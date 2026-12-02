@@ -1,9 +1,14 @@
 #include "reader.hpp"
 #include <sys/stat.h>
+#include <stdexcept>
 
-int main() {
+int main(int argc, char* argv[]) {
 
-	int fd = open_file("/home/shorsorstone/data/12302019.NASDAQ_ITCH50"); 
+	if (argc < 2) {
+		throw std::logic_error("Not enough arguments"); 
+	}
+
+	int fd = open_file(argv[1]);
 
 	struct stat sb;
 
@@ -11,7 +16,7 @@ int main() {
 
 	auto addr = map(fd, sb); 
 
-	read_file(addr, 100);
+	read_file(addr, argv[2]);
 
 	close_file(addr, sb, fd); 
 }
