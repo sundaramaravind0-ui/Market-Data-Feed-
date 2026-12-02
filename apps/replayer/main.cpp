@@ -7,7 +7,7 @@ int main() {
 
 	struct stat sb;
 
-	file_stats(fd, sb); 
+	file_stats(fd, &sb); 
 
 	auto addr = map(fd, sb); 
 
