@@ -7,7 +7,7 @@ class Reader {
 private: 
 	int m_fd; 
 	struct stat m_sb; 
-	void* m_addr; 
+	void* m_addr;
 
 public: 
 	Reader(const char* path); 

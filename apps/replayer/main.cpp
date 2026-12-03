@@ -8,11 +8,14 @@ int main(int argc, char* argv[]) {
 		throw std::logic_error("Not enough arguments"); 
 	}
 
-	std::cout << "Creating reader\n";
-	Reader r{ argv[0] }; 
+	try {
+		Reader r{ argv[1] };
 
-	int limit = atoi(argv[1]); 
+		int limit = atoi(argv[2]);
 
-	std::cout << "Reading file\n";
-	r.print_messages(static_cast<size_t>(limit)); 
+		r.print_messages(static_cast<std::size_t>(limit));
+	}
+	catch (std::exception& e) {
+		std::cerr << e.what(); 
+	}
 }
