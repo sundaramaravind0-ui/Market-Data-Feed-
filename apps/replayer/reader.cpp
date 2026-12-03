@@ -46,9 +46,12 @@ void print_messages(const unsigned char* bytes, std::size_t size, std::size_t li
 
         char type = static_cast<char>(bytes[pos + 2]);
 
+        char event_code = static_cast<char>(bytes[pos + 13]); 
+
         std::cout << "offset=0x" << std::hex << pos << std::dec
             << "  len=" << len
-            << "  type=" << type << '\n';
+            << "  type=" << type
+            << " event code=" << event_code << '\n';
 
         pos += 2 + len;
         ++count;
