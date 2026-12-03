@@ -22,7 +22,7 @@ Reader::Reader(const char* path) {
     if (m_addr == MAP_FAILED) throw std::runtime_error("mmap failed"); 
 }
 
-Reader::print_messages(std::size_t limit) {
+void Reader::print_messages(std::size_t limit) {
     const unsigned char* bytes = static_cast<const unsigned char*>(m_addr); 
     std::size_t count{}; 
     std::size_t pos{}; 

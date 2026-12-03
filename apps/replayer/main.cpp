@@ -1,5 +1,4 @@
 #include "reader.hpp"
-#include <sys/stat.h>
 #include <stdexcept>
 
 int main(int argc, char* argv[]) {
