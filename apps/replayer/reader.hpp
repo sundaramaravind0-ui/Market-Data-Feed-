@@ -1,4 +1,5 @@
 #pragma once 
+#include <cstddef>
 
 int open_file(const char* path);
 

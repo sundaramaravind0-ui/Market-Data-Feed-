@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <iostream>
 #include <unistd.h>
+#include <cstdint>
+#include <string>
 
 int open_file(const char* path) {
 
