@@ -8,17 +8,9 @@ int main(int argc, char* argv[]) {
 		throw std::logic_error("Not enough arguments"); 
 	}
 
-	int fd = open_file(argv[1]);
+	Reader r{ argv[0] }; 
 
-	struct stat sb;
+	int limit = atoi(argv[1]); 
 
-	file_stats(fd, &sb); 
-
-	auto addr = map(fd, sb); 
-
-	std::size_t limit = atoi(argv[2]); 
-
-	print_messages(static_cast<const unsigned char*>(addr), static_cast<std::size_t>(sb.st_size), limit); 
-
-	close_file(addr, sb, fd); 
+	r.print_messages(static_cast<size_t>(limit)); 
 }

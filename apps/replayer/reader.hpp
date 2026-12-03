@@ -1,13 +1,18 @@
 #pragma once 
 #include <cstddef>
 
-int open_file(const char* path);
 
-void file_stats(int fd, struct stat* sb);
+class Reader {
+private: 
+	int m_fd; 
+	struct stat m_sb; 
+	void* m_addr; 
 
-void* map(int fd, struct stat& sb);
+public: 
+	Reader(const char* path); 
 
-void print_messages(const unsigned char* bytes, std::size_t size, std::size_t limit); 
+	void print_messages(std::size_t limit);
 
-void close_file(void* addr, struct stat& sb, int fd); 
+	~Reader(); 
 
+};

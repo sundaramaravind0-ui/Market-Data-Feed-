@@ -8,44 +8,31 @@
 #include <cstdint>
 #include <string>
 
-int open_file(const char* path) {
 
-	int fd = open(path, O_RDONLY);
+Reader::Reader(const char* path) {
+    m_fd = open(path, O_RDONLY); 
+    if (m_fd == -1) throw std::invalid_argument("path provided is not valid");
 
-	if (fd == -1) throw std::invalid_argument("fd provided is not valid");
+    if (fstat(m_fd, m_sb) == -1) throw std::logic_error("fstat failed");
 
-	return fd;
+    if (m_sb.st_size == 0) throw std::logic_error("Invalid file size");
+
+    m_addr = mmap(NULL, m_sb.st_size, PROT_READ, MAP_PRIVATE, m_fd, 0);
+
+    if (m_addr == MAP_FAILED) throw std::runtime_error("mmap failed"); 
 }
 
-void file_stats(int fd, struct stat* sb) {
+Reader::print_messages(std::size_t limit) {
+    const unsigned char* bytes = static_cast<const unsigned char*>(m_addr); 
+    std::size_t count{}; 
+    std::size_t pos{}; 
 
-	if (fstat(fd, sb) == -1) throw std::logic_error("fstat failed");
-}
+    while (count < limit && pos + 2 <= m_sb.st_size) {
+        std::uint16_t len = static_cast<std::uint16_t>((bytes[pos] << 8) | bytes[pos + 1]); 
 
-void* map(int fd, struct stat& sb) {
+        if (pos + 2 + len > m_sb.st_size) throw std::runtime_error("Truncated message at offset " + std::to_string(pos)); 
 
-	if (sb.st_size == 0) throw std::logic_error("Invalid file size");
-
-	auto addr = mmap(NULL, sb.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
-
-	if (addr == MAP_FAILED) return nullptr;
-
-	return addr;
-}
-
-void print_messages(const unsigned char* bytes, std::size_t size, std::size_t limit) {
-    std::size_t pos = 0;
-    std::size_t count = 0;
-
-    while (count < limit && pos + 2 <= size) {
-        std::uint16_t len = static_cast<std::uint16_t>((bytes[pos] << 8) | bytes[pos + 1]);
-
-        if (pos + 2 + len > size) {
-            throw std::runtime_error("truncated message at offset " + std::to_string(pos));
-        }
-
-        char type = static_cast<char>(bytes[pos + 2]);
-
+        char type = static_cast<char>(bytes[pos + 2]); 
         char event_code = static_cast<char>(bytes[pos + 13]); 
 
         std::cout << "offset=0x" << std::hex << pos << std::dec
@@ -58,7 +45,7 @@ void print_messages(const unsigned char* bytes, std::size_t size, std::size_t li
     }
 }
 
-void close_file(void* addr, struct stat& sb, int fd) {
-	munmap(addr, sb.st_size); 
-	close(fd); 
+Reader::~Reader() {
+    munmap(m_addr, m_sb.st_size); 
+    close(m_fd); 
 }
