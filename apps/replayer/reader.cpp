@@ -13,7 +13,7 @@ Reader::Reader(const char* path) {
     m_fd = open(path, O_RDONLY); 
     if (m_fd == -1) throw std::invalid_argument("path provided is not valid");
 
-    if (fstat(m_fd, m_sb) == -1) throw std::logic_error("fstat failed");
+    if (fstat(m_fd, &m_sb) == -1) throw std::logic_error("fstat failed");
 
     if (m_sb.st_size == 0) throw std::logic_error("Invalid file size");
 
@@ -27,10 +27,10 @@ void Reader::print_messages(std::size_t limit) {
     std::size_t count{}; 
     std::size_t pos{}; 
 
-    while (count < limit && pos + 2 <= m_sb.st_size) {
+    while (count < limit && pos + 2 <= static_cast<size_t>(m_sb.st_size)) {
         std::uint16_t len = static_cast<std::uint16_t>((bytes[pos] << 8) | bytes[pos + 1]); 
 
-        if (pos + 2 + len > m_sb.st_size) throw std::runtime_error("Truncated message at offset " + std::to_string(pos)); 
+        if (pos + 2 + len > static_cast<size_t>(m_sb.st_size)) throw std::runtime_error("Truncated message at offset " + std::to_string(pos));
 
         char type = static_cast<char>(bytes[pos + 2]); 
         char event_code = static_cast<char>(bytes[pos + 13]); 
