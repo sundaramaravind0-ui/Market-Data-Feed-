@@ -16,9 +16,9 @@ int main(int argc, char* argv[]) {
 
 	auto addr = map(fd, sb); 
 
-	int limit = atoi(argv[2]); 
+	std::size_t limit = atoi(argv[2]); 
 
-	read_file(addr, limit);
+	print_messages(static_cast<const unsigned char*>(addr), static_cast<std::size_t>(sb.st_size), limit); 
 
 	close_file(addr, sb, fd); 
 }

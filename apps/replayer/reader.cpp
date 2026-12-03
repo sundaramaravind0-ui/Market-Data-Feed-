@@ -31,13 +31,26 @@ void* map(int fd, struct stat& sb) {
 	return addr;
 }
 
-void read_file(void* addr, int limit) {
+void print_messages(const unsigned char* bytes, std::size_t size, std::size_t limit) {
+    std::size_t pos = 0;
+    std::size_t count = 0;
 
-	unsigned char* bytes = static_cast<unsigned char*>(addr); 
+    while (count < limit && pos + 2 <= size) {
+        std::uint16_t len = static_cast<std::uint16_t>((bytes[pos] << 8) | bytes[pos + 1]);
 
-	for (int i{}; i < limit; i++) {
-		std::cout << bytes[i];
-	}
+        if (pos + 2 + len > size) {
+            throw std::runtime_error("truncated message at offset " + std::to_string(pos));
+        }
+
+        char type = static_cast<char>(bytes[pos + 2]);
+
+        std::cout << "offset=0x" << std::hex << pos << std::dec
+            << "  len=" << len
+            << "  type=" << type << '\n';
+
+        pos += 2 + len;
+        ++count;
+    }
 }
 
 void close_file(void* addr, struct stat& sb, int fd) {
