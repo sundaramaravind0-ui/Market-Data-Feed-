@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_subdirectory(libs/ringbuffer)
 add_subdirectory(apps/tick_gen)
+add_subdirectory(apps/replayer)
 
 if(MSVC)
     add_compile_options(/W4 /permissive-)
