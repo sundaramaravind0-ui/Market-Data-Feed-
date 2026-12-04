@@ -12,7 +12,7 @@ private:
 public: 
 	Reader(const char* path); 
 
-	void print_messages(std::size_t limit);
+	void print_messages();
 
 	~Reader(); 
 

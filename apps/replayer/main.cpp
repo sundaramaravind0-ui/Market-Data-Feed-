@@ -11,9 +11,7 @@ int main(int argc, char* argv[]) {
 	try {
 		Reader r{ argv[1] };
 
-		int limit = atoi(argv[2]);
-
-		r.print_messages(static_cast<std::size_t>(limit));
+		r.print_messages();
 	}
 	catch (std::exception& e) {
 		std::cerr << e.what(); 
