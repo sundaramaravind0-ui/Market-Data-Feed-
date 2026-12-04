@@ -4,10 +4,6 @@
 
 int main(int argc, char* argv[]) {
 
-	if (argc < 2) {
-		throw std::logic_error("Not enough arguments"); 
-	}
-
 	try {
 		Reader r{ argv[1] };
 

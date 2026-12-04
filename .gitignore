@@ -364,3 +364,5 @@ FodyWeavers.xsd
 
 # CMake build output
 /build*/
+
+out/
