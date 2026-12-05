@@ -1,24 +1,23 @@
 {
-  "version": 3,
+  "version": 6,
   "configurePresets": [
     {
       "name": "base",
       "hidden": true,
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
     },
     {
       "name": "vm",
       "displayName": "Linux / WSL (replayer)",
       "inherits": "base",
+      "binaryDir": "$env{HOME}/builds/market-data-feed/${presetName}",
       "cacheVariables": {
         "CMAKE_CXX_COMPILER": "g++",
         "BUILD_REPLAYER": "ON",
         "BUILD_CONSUMER": "OFF",
-        "BUILD_TESTS": "OFF"
+        "BUILD_TESTS": "ON"
       },
       "condition": {
         "type": "equals",
@@ -47,6 +46,7 @@
       }
     }
   ],
+
   "buildPresets": [
     {
       "name": "vm",
@@ -55,6 +55,81 @@
     {
       "name": "host",
       "configurePreset": "host"
+    },
+    {
+      "name": "vm-endian-tests",
+      "configurePreset": "vm",
+      "targets": [ "endian_tests" ]
+    },
+    {
+      "name": "host-ringbuffer-tests",
+      "configurePreset": "host",
+      "targets": [ "ringbuffer_tests" ]
+    }
+  ],
+
+  "testPresets": [
+    {
+      "name": "test-base",
+      "hidden": true,
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "vm",
+      "inherits": "test-base",
+      "configurePreset": "vm"
+    },
+    {
+      "name": "host",
+      "inherits": "test-base",
+      "configurePreset": "host"
+    },
+    {
+      "name": "vm-endian",
+      "inherits": "vm",
+      "filter": { "include": { "name": "^endian\\." } }
+    },
+    {
+      "name": "host-ringbuffer",
+      "inherits": "host",
+      "filter": { "include": { "name": "^ringbuffer\\." } }
+    }
+  ],
+
+  "workflowPresets": [
+    {
+      "name": "vm-endian",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "vm"
+        },
+        {
+          "type": "build",
+          "name": "vm-endian-tests"
+        },
+        {
+          "type": "test",
+          "name": "vm-endian"
+        }
+      ]
+    },
+    {
+      "name": "host-ringbuffer",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "host"
+        },
+        {
+          "type": "build",
+          "name": "host-ringbuffer-tests"
+        },
+        {
+          "type": "test",
+          "name": "host-ringbuffer"
+        }
+      ]
     }
   ]
 }

@@ -6,9 +6,18 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(Catch2)
 
-add_executable(ringbuffer_tests ringbuffer_tests.cpp)
-target_link_libraries(ringbuffer_tests PRIVATE ringbuffer Catch2::Catch2WithMain)
-
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
+
 include(Catch)
-catch_discover_tests(ringbuffer_tests)
+
+if(TARGET ringbuffer)
+    add_executable(ringbuffer_tests ringbuffer_tests.cpp)
+    target_link_libraries(ringbuffer_tests PRIVATE ringbuffer Catch2::Catch2WithMain)
+    catch_discover_tests(ringbuffer_tests TEST_PREFIX "ringbuffer.")
+endif()
+
+if(TARGET itch)
+    add_executable(endian_tests endian_tests.cpp) 
+    target_link_libraries(endian_tests PRIVATE itch Catch2::Catch2WithMain) 
+    catch_discover_tests(endian_tests TEST_PREFIX "endian.")
+endif()

@@ -1,4 +1,5 @@
 #include "reader.hpp"
+#include "endian.hpp"
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <fcntl.h>
@@ -27,7 +28,7 @@ void Reader::print_messages() {
     std::size_t pos{}; 
 
     while (pos + 2 <= static_cast<size_t>(m_sb.st_size)) {
-        std::uint16_t len = static_cast<std::uint16_t>((bytes[pos] << 8) | bytes[pos + 1]); 
+        std::uint16_t len = be16(bytes); 
 
         if (pos + 2 + len > static_cast<size_t>(m_sb.st_size)) throw std::runtime_error("Truncated message at offset " + std::to_string(pos));
 
