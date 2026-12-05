@@ -28,7 +28,7 @@ void Reader::print_messages() {
     std::size_t pos{}; 
 
     while (pos + 2 <= static_cast<size_t>(m_sb.st_size)) {
-        std::uint16_t len = be16(bytes); 
+        std::uint16_t len = be16(bytes + pos); 
 
         if (pos + 2 + len > static_cast<size_t>(m_sb.st_size)) throw std::runtime_error("Truncated message at offset " + std::to_string(pos));
 
